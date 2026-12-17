@@ -83,3 +83,40 @@
     yearEl.textContent = new Date().getFullYear();
   }
 })();
+
+(function () {
+  "use strict";
+
+  // Saludo navideño: se muestra una vez por sesión entre el 1 y el 31 de diciembre.
+  // Para retirarlo: borrar este bloque, el #xmas-modal de index.html y el CSS .xmas-modal.
+  var modal = document.getElementById("xmas-modal");
+  if (!modal) return;
+
+  var now = new Date();
+  var inSeason = now.getMonth() === 11 || /[?&]navidad=1/.test(location.search);
+  var seen = false;
+  try { seen = sessionStorage.getItem("xmas-2026") === "1"; } catch (e) {}
+  if (!inSeason || seen) return;
+
+  var lastFocus = null;
+  function close() {
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    document.removeEventListener("keydown", onKey);
+    try { sessionStorage.setItem("xmas-2026", "1"); } catch (e) {}
+    if (lastFocus) lastFocus.focus();
+  }
+  function onKey(e) { if (e.key === "Escape") close(); }
+
+  setTimeout(function () {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    modal.querySelector(".xmas-modal__close").focus();
+    document.addEventListener("keydown", onKey);
+  }, 800);
+
+  modal.querySelectorAll("[data-xmas-close]").forEach(function (el) {
+    el.addEventListener("click", close);
+  });
+})();
